@@ -49,7 +49,8 @@ O serviço do login no Railway usa uma destas tags.
 O login e a API sobem sempre juntos, para a mesma versão.
 
 ```sh
-git fetch upstream --tags            # upstream = https://github.com/zitadel/zitadel
+git remote add upstream https://github.com/zitadel/zitadel.git   # uma vez
+git fetch upstream --tags
 git rebase --onto <nova-tag> <tag-atual> agora-login
 ```
 
@@ -57,8 +58,8 @@ Depois do rebase:
 
 1. Muda `ZITADEL_VERSION` no workflow.
 2. Corre os testes (`pnpm --filter @zitadel/login exec vitest --run`).
-3. Faz push.
+3. Faz `git push --force-with-lease`, porque o rebase reescreve o ramo.
 
 Os conflitos só podem aparecer nas três alterações fora de `src/agora/`.
 
-Não faças "Sync fork" do `main` com o GitHub Actions ligado no fork. Os workflows do ZITADEL correm no `main`.
+Não faças push para o `main`: os workflows do ZITADEL correm lá e gastam os minutos do Actions. O ramo de trabalho, e o default do repo, é o `agora-login`.
