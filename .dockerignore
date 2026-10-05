@@ -1,0 +1,12 @@
+# Agora: the login build (apps/login/Dockerfile.agora) needs the pnpm
+# workspace (every member, for the frozen lockfile), not the Go backend or
+# local build output.
+.git
+**/node_modules
+**/.next
+internal
+cmd
+backend
+benchmark
+openapi
+statik

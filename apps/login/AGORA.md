@@ -34,15 +34,15 @@ O `client_id` está em Projeto → Applications → app → Client ID, e muda de
 3. Se o site usa outra fonte, carrega-a com `next/font` no `layout.tsx`.
 4. Em `AGORA_LOGIN_THEMES`, acrescenta `<client id>=<id>`.
 
-## Imagem
+## Deploy (Railway)
 
-O workflow `.github/workflows/agora-login.yml` corre a cada push no ramo `agora-login`. Faz os testes e o build, e publica em:
+O serviço do login no Railway faz o build a partir deste repo, no ramo `agora-login`. A configuração está no `railway.json`:
 
-- `ghcr.io/zing-developers/agora-login:<versão>-agora.<n>` (fixa)
-- `ghcr.io/zing-developers/agora-login:<versão>`
-- `ghcr.io/zing-developers/agora-login:latest`
+- **Dockerfile**: `apps/login/Dockerfile.agora`. Gera os pacotes proto e client, corre os testes, faz o build do Next e monta a imagem igual à oficial. Se um teste falhar, não há deploy.
+- **Watch paths**: `apps/login/**`, `packages/**`, `proto/**`. Mudanças fora destas pastas não fazem deploy.
+- **Healthcheck**: `/ui/v2/login/ready`.
 
-O serviço do login no Railway usa uma destas tags.
+O `.dockerignore` deixa de fora o backend Go e o build local. Os membros do workspace pnpm têm de ficar, porque o `--frozen-lockfile` precisa deles.
 
 ## Atualizar o ZITADEL
 
@@ -56,10 +56,9 @@ git rebase --onto <nova-tag> <tag-atual> agora-login
 
 Depois do rebase:
 
-1. Muda `ZITADEL_VERSION` no workflow.
-2. Corre os testes (`pnpm --filter @zitadel/login exec vitest --run`).
-3. Faz `git push --force-with-lease`, porque o rebase reescreve o ramo.
+1. Corre os testes (`pnpm --filter @zitadel/login exec vitest --run`).
+2. Faz `git push --force-with-lease`, porque o rebase reescreve o ramo.
 
 Os conflitos só podem aparecer nas três alterações fora de `src/agora/`.
 
-Não faças push para o `main`: os workflows do ZITADEL correm lá e gastam os minutos do Actions. O ramo de trabalho, e o default do repo, é o `agora-login`.
+Não faças push para o `main`: os workflows do ZITADEL correm lá. O ramo de trabalho, e o default do repo, é o `agora-login`.
