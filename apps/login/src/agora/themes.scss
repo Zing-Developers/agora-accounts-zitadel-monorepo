@@ -1,0 +1,38 @@
+// Agora: what each site's look needs beyond colours (those come through the
+// branding, see themes.ts). Scoped by the attribute the layout sets on <html>,
+// so ZITADEL's own look is untouched without a site.
+
+// DUKU Barela: Archivo, stretched uppercase headings, pill buttons, and the
+// warm glow of the site's dark pages.
+[data-agora-theme="duku"] {
+  color-scheme: dark;
+
+  body {
+    background:
+      radial-gradient(60rem 40rem at 15% -10%, rgb(227 174 79 / 12%), transparent 70%),
+      radial-gradient(50rem 35rem at 110% 110%, rgb(214 98 74 / 8%), transparent 70%), #090807;
+  }
+
+  // the layout paints its own background over the body's
+  body > * .min-h-screen {
+    background: transparent;
+  }
+
+  h1,
+  .ztdl-h1 {
+    font-stretch: 118%;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+  }
+
+  button {
+    border-radius: 9999px;
+    font-weight: 700;
+  }
+
+  input,
+  select {
+    border-radius: 0.6rem;
+  }
+}

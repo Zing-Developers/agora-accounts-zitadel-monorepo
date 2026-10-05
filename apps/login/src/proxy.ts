@@ -3,6 +3,8 @@ import { applyCustomHeaders } from "@/lib/server/custom-headers";
 import { createLogger } from "@/lib/server/logger";
 import { getServiceConfig } from "@/lib/server/service-url";
 import { NextRequest, NextResponse } from "next/server";
+import { resolveAgoraTheme } from "./agora/resolve";
+import { AGORA_THEME_COOKIE, AGORA_THEME_HEADER } from "./agora/themes";
 import { getIframeOrigins } from "./lib/server/security-settings";
 
 const logger = createLogger("middleware");
@@ -31,6 +33,12 @@ export async function proxy(request: NextRequest) {
 
   const { serviceConfig } = getServiceConfig(request.headers);
   const { baseUrl, publicHost, instanceHost } = serviceConfig;
+
+  // Agora: the site the sign-in is for, so the pages wear its colours. Only
+  // the proxy can set it: the client's own header is dropped first.
+  requestHeaders.delete(AGORA_THEME_HEADER);
+  const agoraTheme = await resolveAgoraTheme(request, serviceConfig);
+  if (agoraTheme) requestHeaders.set(AGORA_THEME_HEADER, agoraTheme);
 
   // Build CSP headers using security settings fetched directly from the
   // ZITADEL API (no self-loopback through the load balancer).
@@ -64,10 +72,20 @@ export async function proxy(request: NextRequest) {
   const isMatched = proxyPaths.some((prefix) => request.nextUrl.pathname.startsWith(prefix));
 
   if (!isMatched) {
-    return NextResponse.next({
+    const response = NextResponse.next({
       request: { headers: requestHeaders },
       headers: responseHeaders,
     });
+    if (agoraTheme && request.cookies.get(AGORA_THEME_COOKIE)?.value !== agoraTheme) {
+      response.cookies.set(AGORA_THEME_COOKIE, agoraTheme, {
+        httpOnly: true,
+        secure: true,
+        sameSite: "lax",
+        path: "/",
+        maxAge: 60 * 60 * 24 * 30,
+      });
+    }
+    return response;
   }
 
   // Proxy-specific headers

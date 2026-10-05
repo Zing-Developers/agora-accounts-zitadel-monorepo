@@ -37,6 +37,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 
 import { getUserAgent } from "@/lib/server/fingerprint";
 
+import { withAgoraTheme } from "@/agora/branding";
 import { PromiseCache } from "@/lib/server/cache";
 import { applyCustomHeaders } from "@/lib/server/custom-headers";
 import { errorClassificationInterceptor, isClassifiedError } from "@/lib/server/grpc/interceptors/error-classification";
@@ -150,10 +151,13 @@ export async function getBrandingSettings({
       .then((resp) => (resp.settings ? resp.settings : undefined));
   };
 
-  return freshCache(
-    instanceCacheKey(serviceConfig, `getBrandingSettings-${organization || "instance"}`),
-    fetcher,
-    getTTLForKey("getBrandingSettings", longCacheTTL),
+  // Agora: the site's colours on top of the organization's branding
+  return withAgoraTheme(
+    await freshCache(
+      instanceCacheKey(serviceConfig, `getBrandingSettings-${organization || "instance"}`),
+      fetcher,
+      getTTLForKey("getBrandingSettings", longCacheTTL),
+    ),
   );
 }
 

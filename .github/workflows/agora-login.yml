@@ -1,0 +1,66 @@
+# Agora: builds the login with the Agora themes (apps/login/src/agora) and
+# publishes it to GHCR for the Railway login service. Only this branch;
+# ZITADEL's own workflows run on main and are not used by this fork.
+name: agora-login
+
+on:
+  push:
+    branches: [agora-login]
+    paths:
+      - "apps/login/**"
+      - "packages/**"
+      - "proto/**"
+      - "pnpm-lock.yaml"
+      - ".github/workflows/agora-login.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  # the ZITADEL release this branch sits on: the login and the API move together
+  ZITADEL_VERSION: v4.19.4
+  IMAGE: ghcr.io/zing-developers/agora-login
+  NX_DAEMON: "false"
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile --filter "@zitadel/login..." --filter "@zitadel/zitadel"
+
+      # generates the proto and client packages, then the standalone Next build
+      - name: Build
+        run: pnpm exec nx run @zitadel/login:build
+
+      - name: Unit tests
+        run: pnpm --filter @zitadel/login exec vitest --run
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: apps/login
+          file: apps/login/Dockerfile
+          push: true
+          tags: |
+            ${{ env.IMAGE }}:${{ env.ZITADEL_VERSION }}-agora.${{ github.run_number }}
+            ${{ env.IMAGE }}:${{ env.ZITADEL_VERSION }}
+            ${{ env.IMAGE }}:latest

@@ -1,4 +1,7 @@
+import "@/agora/themes.scss";
 import "@/styles/globals.scss";
+
+import { currentAgoraTheme } from "@/agora/branding";
 
 import { BackgroundWrapper } from "@/components/background-wrapper";
 import { LanguageProvider } from "@/components/language-provider";
@@ -12,13 +15,20 @@ import { getAllowedLanguages } from "@/lib/server/zitadel";
 import * as Tooltip from "@radix-ui/react-tooltip";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { Lato } from "next/font/google";
+import { Archivo, Lato } from "next/font/google";
 import { headers } from "next/headers";
 import React, { Suspense } from "react";
 
 const lato = Lato({
   weight: ["400", "700", "900"],
   subsets: ["latin"],
+});
+
+// Agora: DUKU's typeface, as on its site
+const archivo = Archivo({
+  subsets: ["latin"],
+  axes: ["wdth"],
+  variable: "--font-archivo",
 });
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -29,6 +39,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const _headers = await headers();
   const { serviceConfig } = getServiceConfig(_headers);
+  const agoraTheme = await currentAgoraTheme();
 
   let languages = LANGS;
   try {
@@ -43,7 +54,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   }
 
   return (
-    <html className={`${lato.className}`} suppressHydrationWarning>
+    <html
+      className={agoraTheme === "duku" ? `${archivo.className} ${archivo.variable}` : `${lato.className}`}
+      data-agora-theme={agoraTheme}
+      suppressHydrationWarning
+    >
       <head />
       <body>
         <ThemeProvider>
