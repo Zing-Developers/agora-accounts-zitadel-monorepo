@@ -2,6 +2,7 @@ import "@/agora/themes.scss";
 import "@/styles/globals.scss";
 
 import { currentAgoraTheme } from "@/agora/branding";
+import { AgoraShellProvider } from "@/agora/shell";
 
 import { BackgroundWrapper } from "@/components/background-wrapper";
 import { LanguageProvider } from "@/components/language-provider";
@@ -11,10 +12,10 @@ import { ThemeProvider } from "@/components/theme-provider";
 import ThemeSwitch from "@/components/theme-switch";
 import { LANGS, getLanguage } from "@/lib/i18n";
 import { getServiceConfig } from "@/lib/server/service-url";
-import { getAllowedLanguages } from "@/lib/server/zitadel";
+import { getAllowedLanguages, getLegalAndSupportSettings } from "@/lib/server/zitadel";
 import * as Tooltip from "@radix-ui/react-tooltip";
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Archivo, Lato } from "next/font/google";
 import { headers } from "next/headers";
 import React, { Suspense } from "react";
@@ -53,12 +54,38 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     console.error("Failed to load supported languages", e);
   }
 
+  // Agora: a site's login draws its own frame, with the languages at the top
+  // and the instance's help, terms and privacy links at the bottom
+  if (agoraTheme) {
+    const legal = await getLegalAndSupportSettings({ serviceConfig }).catch(() => undefined);
+    const links = { help: legal?.helpLink, tos: legal?.tosLink, privacy: legal?.privacyPolicyLink };
+    return (
+      <html
+        lang={await getLocale()}
+        className={`${archivo.className} ${archivo.variable}`}
+        data-agora-theme={agoraTheme}
+        suppressHydrationWarning
+      >
+        <head />
+        <body>
+          <ThemeProvider>
+            <Tooltip.Provider>
+              <Suspense fallback={<div className="agora-page" />}>
+                <LanguageProvider>
+                  <AgoraShellProvider theme={agoraTheme} languages={languages} links={links}>
+                    {children}
+                  </AgoraShellProvider>
+                </LanguageProvider>
+              </Suspense>
+            </Tooltip.Provider>
+          </ThemeProvider>
+        </body>
+      </html>
+    );
+  }
+
   return (
-    <html
-      className={agoraTheme === "duku" ? `${archivo.className} ${archivo.variable}` : `${lato.className}`}
-      data-agora-theme={agoraTheme}
-      suppressHydrationWarning
-    >
+    <html className={`${lato.className}`} suppressHydrationWarning>
       <head />
       <body>
         <ThemeProvider>

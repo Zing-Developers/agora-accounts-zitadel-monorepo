@@ -1,38 +1,594 @@
-// Agora: what each site's look needs beyond colours (those come through the
-// branding, see themes.ts). Scoped by the attribute the layout sets on <html>,
-// so ZITADEL's own look is untouched without a site.
+// Agora: the look of a site's login, after the Conta Agora canvas
+// (docs/design/conta-agora-login in agora-workspace, conta.css). Scoped by the
+// attribute the layout sets on <html>, so ZITADEL's own look is untouched
+// without a site.
+//
+// Two layers. The frame and the primitives below read only the tokens
+// (--bg, --t1, --mg…), with the canvas's sizes: 48px for fields and the
+// main button, 44px for every other target, square corners. Each site then
+// sets the tokens and its type in its own block at the end.
+//
+// The primitives are ZITADEL's components, untouched: they are reached by
+// the utility classes they carry. This file is not in a cascade layer, so it
+// wins over Tailwind's utilities without !important.
 
-// DUKU Barela: Archivo, stretched uppercase headings, pill buttons, and the
-// warm glow of the site's dark pages.
-[data-agora-theme="duku"] {
-  color-scheme: dark;
+[data-agora-theme] {
+  background: var(--bg);
 
   body {
-    background:
-      radial-gradient(60rem 40rem at 15% -10%, rgb(227 174 79 / 12%), transparent 70%),
-      radial-gradient(50rem 35rem at 110% 110%, rgb(214 98 74 / 8%), transparent 70%), #090807;
+    margin: 0;
+    background: var(--bg);
+    color: var(--t1);
+    font-size: 16px;
+    line-height: 1.5;
   }
 
-  // the layout paints its own background over the body's
-  body > * .min-h-screen {
-    background: transparent;
+  // square corners; only the avatar and the spinner stay round
+  *,
+  *::before,
+  *::after {
+    border-radius: 0;
   }
+
+  :focus-visible {
+    outline: 2px solid var(--mg);
+    outline-offset: 2px;
+  }
+
+  // ── frame ────────────────────────────────────────────────────────────
+  // phone: one column, the whole screen; from 640px: a 440px card
+
+  .agora-page {
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .agora-card {
+    flex: 1;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+  }
+
+  .agora-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    height: 56px;
+    padding: 0 12px 0 20px;
+    flex-shrink: 0;
+  }
+
+  .agora-logo {
+    display: block;
+    height: 32px;
+    width: auto;
+    max-width: 200px;
+    object-fit: contain;
+  }
+
+  .agora-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding: 28px 20px 0;
+  }
+
+  // without links there is no footer: the body keeps the bottom space itself
+  .agora-body:last-child {
+    padding-bottom: 28px;
+
+    @media (min-width: 640px) {
+      padding-bottom: 40px;
+    }
+  }
+
+  .agora-head {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    > * {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: flex-start;
+    }
+
+    > * > * {
+      margin: 0;
+    }
+  }
+
+  .agora-form {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .agora-foot {
+    display: flex;
+    gap: 24px;
+    justify-content: center;
+    padding: 20px;
+    font-size: 13px;
+    flex-shrink: 0;
+
+    a {
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      color: var(--t3);
+      text-decoration: none;
+
+      &:hover {
+        color: var(--t1);
+      }
+    }
+  }
+
+  @media (min-width: 640px) {
+    .agora-page {
+      align-items: center;
+      justify-content: center;
+      padding: 48px 0;
+    }
+
+    .agora-card {
+      flex: none;
+      width: 440px;
+      border: 1px solid var(--bd);
+    }
+
+    .agora-top {
+      height: 64px;
+      padding: 0 32px 0 40px;
+    }
+
+    .agora-body {
+      padding: 12px 40px 0;
+    }
+
+    .agora-foot {
+      margin: 24px 40px 0;
+      padding: 4px 0;
+      border-top: 1px solid var(--bd);
+    }
+  }
+
+  // ── language ─────────────────────────────────────────────────────────
+
+  .agora-lang > div {
+    width: auto;
+  }
+
+  .agora-lang button {
+    height: 44px;
+    padding: 0 30px 0 8px;
+    background: none;
+    border: 0;
+    color: var(--t2);
+    font-size: 14px;
+    font-weight: 500;
+
+    svg {
+      top: 50%;
+      transform: translateY(-50%);
+    }
+  }
+
+  // the menu opens in a portal under <body>
+  [role="listbox"] {
+    min-width: 200px;
+    padding: 4px;
+    background: var(--bg);
+    border: 1px solid var(--ct);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 35%);
+
+    [role="option"] {
+      min-height: 44px;
+      color: var(--t1);
+
+      * {
+        color: inherit;
+      }
+
+      &[data-focus],
+      &[data-selected] {
+        background: var(--sf);
+      }
+    }
+  }
+
+  // ── text ─────────────────────────────────────────────────────────────
 
   h1,
   .ztdl-h1 {
+    margin: 0;
+    text-align: left;
+    color: var(--t1);
+    font-size: 28px;
+    line-height: 1.15;
+
+    @media (min-width: 640px) {
+      font-size: 30px;
+    }
+  }
+
+  .ztdl-p {
+    margin: 0;
+    color: var(--t2);
+    font-size: 16px;
+    text-align: left;
+  }
+
+  // the text buttons that are links: «register», «reset password»…
+  .agora-form button[class*="hover:text-primary-light-500"] {
+    min-height: 44px;
+    padding: 0;
+    color: var(--mg);
+    font-size: 15px;
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .agora-form a:not([class]) {
+    color: var(--mg);
+  }
+
+  // ── fields ───────────────────────────────────────────────────────────
+
+  .agora-form label:has(> input) {
+    gap: 6px;
+    color: var(--t1);
+    font-size: 14px;
+
+    > span:first-child {
+      margin: 0;
+      color: var(--t1);
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1.3;
+    }
+
+    // the line under the field, empty until there is an error
+    > div:has(> span) {
+      height: auto;
+      min-height: 0;
+      color: var(--er);
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1.4;
+    }
+  }
+
+  .agora-form input:is([type="text"], [type="email"], [type="password"], [type="tel"], [type="number"], :not([type])),
+  .agora-form select {
+    height: 48px;
+    margin: 0;
+    padding: 0 14px;
+    background: var(--fd);
+    border: 1px solid var(--ct);
+    color: var(--t1);
+    font-size: 16px;
+
+    &::placeholder {
+      color: var(--t3);
+      font-style: normal;
+    }
+
+    &:hover {
+      border-color: var(--t2);
+    }
+
+    &:focus {
+      border: 2px solid var(--mg);
+      padding: 0 13px;
+      outline: none;
+    }
+
+    &[class*="border-warn-light-500"],
+    &[aria-invalid="true"] {
+      border: 2px solid var(--er);
+      padding: 0 13px;
+    }
+  }
+
+  input[type="checkbox"],
+  input[type="radio"] {
+    width: 22px;
+    height: 22px;
+    accent-color: var(--mg);
+  }
+
+  .form-checkbox:checked {
+    background-color: var(--mg);
+  }
+
+  // ── buttons ──────────────────────────────────────────────────────────
+
+  // the row under each form: «Back» as text on the left, the main button
+  // taking the rest of the line
+  .agora-form form .flex-row:has(> button[type="submit"]) {
+    gap: 12px;
+    margin-top: 24px;
+
+    > span.flex-grow {
+      display: none;
+    }
+
+    > button[type="submit"],
+    > button[type="submit"] ~ button {
+      flex: 1;
+    }
+  }
+
+  button[class*="bg-primary-light-500"],
+  button[class*="bg-warn-light-500"] {
+    height: 48px;
+    padding: 0 20px;
+    justify-content: center;
+    gap: 10px;
+    border: 0;
+    background: var(--mg);
+    color: var(--on-mg);
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1;
+    box-shadow: none;
+
+    &:hover {
+      background: var(--mg-hi);
+    }
+
+    &:disabled {
+      background: var(--mg);
+      color: var(--on-mg);
+      opacity: 0.45;
+    }
+  }
+
+  button[class*="bg-warn-light-500"] {
+    background: var(--dg);
+    color: var(--on-dg);
+
+    &:hover,
+    &:disabled {
+      background: var(--dg);
+    }
+  }
+
+  button[class*="border-button-light-border"]:not([class*="bg-primary-light-500"], [class*="bg-warn-light-500"]) {
+    height: 44px;
+    padding: 0 16px;
+    justify-content: center;
+    gap: 10px;
+    background: transparent;
+    border: 1px solid var(--ct);
+    color: var(--t1);
+    font-size: 15px;
+    font-weight: 500;
+
+    &:hover {
+      background: var(--sf);
+    }
+  }
+
+  // «Back»: a text button with an arrow
+  .agora-form form .flex-row > button:first-child:not([type="submit"]) {
+    flex: none;
+    height: 48px;
+    padding: 0 16px 0 4px;
+    border: 0;
+    background: none;
+    color: var(--t1);
+    font-size: 16px;
+    font-weight: 500;
+
+    &::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      margin: 0 6px 0 6px;
+      border-left: 2px solid currentcolor;
+      border-bottom: 2px solid currentcolor;
+      transform: rotate(45deg);
+    }
+
+    &:hover {
+      background: none;
+      color: var(--mg);
+    }
+  }
+
+  // «Continue with Google» and the other providers
+  button[class*="text-text-light-500"][class*="cursor-pointer"] {
+    width: 100%;
+    min-height: 44px;
+    padding: 0 16px;
+    background: transparent;
+    border: 1px solid var(--ct);
+    color: var(--t1);
+    font-size: 15px;
+    font-weight: 500;
+
+    &:hover {
+      background: var(--sf);
+      border-color: var(--t2);
+    }
+
+    // the logo and the name together in the middle, as in the canvas
+    > div > div {
+      justify-content: center;
+    }
+
+    > div > div > div:first-child {
+      width: 20px;
+      height: 20px;
+      margin-right: 10px;
+    }
+  }
+
+  // ── account, alerts, spinner ─────────────────────────────────────────
+
+  // the account under the title of every step after the identifier
+  [class*="dark:border-white/20"]:has(> span) {
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 52px;
+    padding: 0 4px 0 8px;
+    background: var(--sf);
+    border: 1px solid var(--bd);
+    color: var(--t1);
+    font-size: 15px;
+    font-weight: 500;
+
+    a {
+      min-width: 44px;
+      min-height: 44px;
+      color: var(--mg);
+    }
+  }
+
+  // initials on a field-coloured disc; the name-derived colour ZITADEL puts
+  // inline has to be beaten with !important
+  [class*="dark:group-focus:ring-offset-blue"] {
+    border-radius: 50%;
+    background: var(--fd) !important;
+    color: var(--t1) !important;
+    box-shadow: inset 0 0 0 1px var(--ct);
+
+    img {
+      border-radius: 50%;
+    }
+  }
+
+  // errors: ZITADEL's yellow alert
+  [class*="border-yellow-600"] {
+    align-items: flex-start;
+    padding: 12px 14px;
+    gap: 10px;
+    background: var(--erbg);
+    border: 1px solid var(--erbd);
+    color: var(--t1);
+    font-size: 15px;
+    line-height: 1.4;
+
+    svg {
+      margin: 1px 0 0;
+      color: var(--er);
+    }
+  }
+
+  // information: ZITADEL's grey alert
+  [class*="border-divider-light"][class*="bg-black/5"] {
+    align-items: flex-start;
+    padding: 12px 14px;
+    gap: 10px;
+    background: var(--sf);
+    border: 1px solid var(--bd);
+    color: var(--t1);
+    font-size: 15px;
+    line-height: 1.4;
+
+    svg {
+      margin: 1px 0 0;
+      color: var(--t2);
+    }
+  }
+
+  svg[role="status"] {
+    fill: var(--mg);
+    color: var(--bd);
+  }
+
+  // ZITADEL's error shake ignores reduced motion
+  @media (prefers-reduced-motion: reduce) {
+    .animate-shake {
+      animation: none;
+    }
+  }
+}
+
+// ── DUKU Barela ──────────────────────────────────────────────────────────
+// The site's palette (apps/web globals.css in the DUKU repo): dark only,
+// cream on ink, gold for what is pressed, terra for errors. Archivo for
+// everything; stretched uppercase for the title, the mark and the main button.
+
+[data-agora-theme="duku"] {
+  color-scheme: dark;
+
+  --bg: #090807; // ink
+  --sf: #0f0d0a; // ink-raised
+  --fd: #17140f; // ink-field
+  --t1: #f3ece0; // cream
+  --t2: #c9bfad; // ash
+  --t3: #9d9282; // dust
+  --bd: rgb(243 236 224 / 14%);
+  --ct: rgb(227 174 79 / 50%);
+  --mg: #e3ae4f; // gold
+  --mg-hi: #f3c978; // gold-soft
+  --on-mg: #120e07;
+  --er: #f5b08c; // terra-soft
+  --erbd: #d6624a; // terra
+  --erbg: rgb(214 98 74 / 12%);
+  --ok: #c5d07c; // cane
+  --okbg: rgb(197 208 124 / 10%);
+  --dg: #d6624a;
+  --on-dg: #120e07;
+
+  // the warm glow of the site's dark pages, behind the card
+  @media (min-width: 640px) {
+    .agora-page {
+      background:
+        radial-gradient(60rem 40rem at 15% -10%, rgb(227 174 79 / 12%), transparent 70%),
+        radial-gradient(50rem 35rem at 110% 110%, rgb(214 98 74 / 8%), transparent 70%), var(--bg);
+    }
+  }
+
+  h1,
+  .ztdl-h1,
+  .agora-wordmark span,
+  button[class*="bg-primary-light-500"],
+  button[class*="bg-warn-light-500"] {
     font-stretch: 118%;
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.01em;
   }
 
-  button {
-    border-radius: 9999px;
-    font-weight: 700;
+  button[class*="bg-primary-light-500"],
+  button[class*="bg-warn-light-500"] {
+    font-size: 15px;
+    letter-spacing: 0.04em;
   }
 
-  input,
-  select {
-    border-radius: 0.6rem;
+  // the DUKU BARELA wordmark, as in the site's admin, when the organization
+  // has no logo of its own
+  .agora-wordmark {
+    display: inline-flex;
+    flex-direction: column;
+    line-height: 1;
+    color: var(--t1);
+
+    span {
+      font-size: 20px;
+      letter-spacing: 0.04em;
+    }
+
+    small {
+      margin-top: 5px;
+      font-stretch: 118%;
+      font-weight: 800;
+      font-size: 8px;
+      letter-spacing: 0.44em;
+      text-transform: uppercase;
+      color: var(--mg);
+    }
   }
 }

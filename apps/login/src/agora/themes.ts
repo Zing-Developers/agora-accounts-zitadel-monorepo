@@ -14,6 +14,8 @@ export type AgoraTheme = {
   mode: "dark" | "light" | "auto";
   light: Colors;
   dark: Colors;
+  // the mark at the top of the card when the organization has no logo
+  wordmark: { name: string; tagline?: string };
 };
 
 // DUKU Barela: the site's palette (apps/web globals.css in the DUKU repo).
@@ -25,7 +27,7 @@ const duku: Colors = {
 };
 
 export const AGORA_THEMES: Record<AgoraThemeId, AgoraTheme> = {
-  duku: { mode: "dark", light: duku, dark: duku },
+  duku: { mode: "dark", light: duku, dark: duku, wordmark: { name: "DUKU BARELA", tagline: "Grogue · Santiago" } },
 };
 
 export const isAgoraTheme = (value: string | null | undefined): value is AgoraThemeId =>

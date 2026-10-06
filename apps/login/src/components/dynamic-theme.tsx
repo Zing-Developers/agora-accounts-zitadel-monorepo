@@ -1,5 +1,6 @@
 "use client";
 
+import { AgoraShell, useAgoraShell } from "@/agora/shell";
 import { Logo } from "@/components/logo";
 import { useResponsiveLayout } from "@/lib/theme-hooks";
 import { BrandingSettings } from "@zitadel/proto/zitadel/settings/v2/branding_settings_pb";
@@ -27,6 +28,7 @@ export function DynamicTheme({
   branding?: BrandingSettings;
 }) {
   const { isSideBySide } = useResponsiveLayout();
+  const agoraShell = useAgoraShell();
 
   // Resolve children immediately to avoid passing functions through React
   const actualChildren: ReactNode = React.useMemo(() => {
@@ -35,6 +37,9 @@ export function DynamicTheme({
     }
     return children;
   }, [children, isSideBySide]);
+
+  // Agora: a site's login wears its own frame (src/agora/shell.tsx)
+  if (agoraShell) return <AgoraShell branding={branding}>{actualChildren}</AgoraShell>;
 
   return (
     <ThemeWrapper branding={branding}>
