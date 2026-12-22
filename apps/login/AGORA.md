@@ -58,18 +58,19 @@ O login e a API sobem sempre juntos, para a mesma versão.
 ```sh
 git remote add upstream https://github.com/zitadel/zitadel.git   # uma vez
 git fetch upstream --tags
-git switch -c feat/conta-agora-login-<nova-tag> <ramo-atual>
-git rebase --onto <nova-tag> <tag-atual>
+git fetch origin
+git switch --no-track -c chore/zitadel-<nova-tag> origin/develop
+git merge <nova-tag>
 ```
 
-Depois do rebase:
+Depois do merge:
 
 1. Vê os conflitos. Só podem aparecer nas quatro alterações fora de `src/agora/`. Fica o lado do ZITADEL, e as nossas linhas `Agora:` voltam a entrar por cima.
 2. Confirma os seletores do `themes.scss`. O CSS agarra-se às classes e à estrutura dos componentes do ZITADEL, por isso uma mudança lá parte o visual sem dar conflito. Na `v4.22.1`, a página `/passkey/set` deixou de ter `<form>` e a linha de botões perdeu o estilo. Para ver o que mudou: `git diff <tag-atual> <nova-tag> -- apps/login/src/components`.
 3. O código de `src/agora/` que corre no servidor importa `server-only`. `"use server"` só é permitido em `src/lib/actions/`, onde cada export é um endpoint público. O lint e o build falham se isto não for respeitado.
 4. Corre os testes (`pnpm --filter @zitadel/login exec vitest --run`), o lint e o build do `Dockerfile.agora`.
 5. Lê os avisos de segurança novos em https://github.com/zitadel/zitadel/security/advisories e atualiza a secção seguinte.
-6. Envia o ramo novo. O ramo da versão anterior fica como está, por isso não é preciso force-push.
+6. Atualiza a versão no início deste ficheiro e abre a PR para a `develop`. Faz o merge da PR com «Create a merge commit». Com squash ou rebase, o git perde a ligação à tag e a atualização seguinte volta a dar conflitos já resolvidos.
 
 ## Avisos de segurança
 
