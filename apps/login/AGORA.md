@@ -43,7 +43,7 @@ O `client_id` está em Projeto → Applications → app → Client ID, e muda de
 
 ## Deploy (Railway)
 
-O serviço do login no Railway faz o build a partir deste repo, no ramo `agora-login`. A configuração está no `railway.json`:
+O serviço do login no Railway faz o build a partir deste repo, com a configuração do `railway.json`:
 
 - **Dockerfile**: `apps/login/Dockerfile.agora`. Gera os pacotes proto e client, corre os testes, faz o build do Next e monta a imagem igual à oficial. Se um teste falhar, não há deploy.
 - **Watch paths**: `apps/login/**`, `packages/**`, `proto/**`. Mudanças fora destas pastas não fazem deploy.
@@ -58,7 +58,8 @@ O login e a API sobem sempre juntos, para a mesma versão.
 ```sh
 git remote add upstream https://github.com/zitadel/zitadel.git   # uma vez
 git fetch upstream --tags
-git rebase --onto <nova-tag> <tag-atual> agora-login
+git switch -c feat/conta-agora-login-<nova-tag> <ramo-atual>
+git rebase --onto <nova-tag> <tag-atual>
 ```
 
 Depois do rebase:
@@ -68,7 +69,7 @@ Depois do rebase:
 3. O código de `src/agora/` que corre no servidor importa `server-only`. `"use server"` só é permitido em `src/lib/actions/`, onde cada export é um endpoint público. O lint e o build falham se isto não for respeitado.
 4. Corre os testes (`pnpm --filter @zitadel/login exec vitest --run`), o lint e o build do `Dockerfile.agora`.
 5. Lê os avisos de segurança novos em https://github.com/zitadel/zitadel/security/advisories e atualiza a secção seguinte.
-6. Faz `git push --force-with-lease`, porque o rebase reescreve o ramo.
+6. Envia o ramo novo. O ramo da versão anterior fica como está, por isso não é preciso force-push.
 
 ## Avisos de segurança
 
@@ -91,4 +92,4 @@ Estes três são do servidor. O login não os resolve: a **API do ZITADEL tem de
 | GHSA-68mv-8rxc-2rrr | Tomar o utilizador de outra organização, criando um com o mesmo ID | 4.20.8 |
 | GHSA-qx3g-qf45-rmvq | Chegar a administrador da instância ao criar um projeto | 4.20.8 |
 
-Não faças push para o `main`: os workflows do ZITADEL correm lá. O ramo de trabalho, e o default do repo, é o `agora-login`.
+Não faças push para o `main`: os workflows do ZITADEL correm lá. Este repo é público, por isso segredos, client IDs e dados de clientes nunca entram aqui.
