@@ -1,6 +1,6 @@
 # Login Agora
 
-Fork do Login v2 do ZITADEL com um visual por site. Cada site da Agora (DUKU, DANS…) é um cliente OIDC. O login descobre o cliente do pedido e aplica o tema desse site. Fluxos, definições e textos continuam a ser os do ZITADEL.
+Fork do Login v2 do ZITADEL com um visual por site. Base atual: `v4.22.1`. Cada site da Agora (DUKU, DANS…) é um cliente OIDC. O login descobre o cliente do pedido e aplica o tema desse site. Fluxos, definições e textos continuam a ser os do ZITADEL.
 
 O visual segue o canvas da Conta Agora (`docs/design/conta-agora-login/` e `docs/prelaunch/02-produto-especificacao/conta-agora-login.md` no `agora-workspace`). Ficam de fora, por agora, a copy em PT-PT e as peças que pedem mais do que CSS (diálogos, mostrar palavra-passe, contadores de reenvio). A secção 3 da spec descreve essas peças.
 
@@ -19,15 +19,18 @@ Fora desta pasta há só quatro alterações, todas marcadas com `Agora:`:
 - `src/proxy.ts` define o header `x-agora-theme` e o cookie `agora-login-theme`.
 - `src/app/(login)/layout.tsx`: com um site, aplica `data-agora-theme`, `lang`, a fonte e o `themes.scss`. Também lê as ligações legais da instância e monta o `AgoraShellProvider` em vez do rodapé do ZITADEL.
 - `src/components/dynamic-theme.tsx`: com um site, entrega a página ao `AgoraShell`.
-- `src/lib/zitadel.ts`: o `getBrandingSettings` passa por `withAgoraTheme`.
+- `src/lib/server/zitadel.ts`: o `getBrandingSettings` passa por `withAgoraTheme`.
 
 ## Configuração
 
 | Variável | Exemplo | O que faz |
 |---|---|---|
 | `AGORA_LOGIN_THEMES` | `<client id do DUKU>=duku` | Liga cada `client_id` a um tema. Para vários sites, separa os pares por vírgulas. |
+| `ZITADEL_SESSION_COOKIE_SECRET` | `openssl rand -base64 32` | Assina o cookie de sessão e as provas de verificação de email, de fornecedor externo e de dispositivo. Define-a sempre, com um valor diferente em cada ambiente e pelo menos 32 caracteres. |
 
-Sem esta variável, o login fica com o visual do ZITADEL. As restantes variáveis são as da imagem oficial (`ZITADEL_API_URL`, token do login client…).
+Sem `AGORA_LOGIN_THEMES`, o login fica com o visual do ZITADEL. As restantes variáveis são as da imagem oficial (`ZITADEL_API_URL`, token do login client…).
+
+Em `CUSTOM_REQUEST_HEADERS` nunca se remove nem se troca o `x-zitadel-public-host`. É por ele que a API confirma que o regresso de um fornecedor externo vai para um domínio de confiança (GHSA-8cr2-7rvm-hxq5).
 
 O `client_id` está em Projeto → Applications → app → Client ID, e muda de ambiente para ambiente.
 
@@ -60,9 +63,32 @@ git rebase --onto <nova-tag> <tag-atual> agora-login
 
 Depois do rebase:
 
-1. Corre os testes (`pnpm --filter @zitadel/login exec vitest --run`).
-2. Faz `git push --force-with-lease`, porque o rebase reescreve o ramo.
+1. Vê os conflitos. Só podem aparecer nas quatro alterações fora de `src/agora/`. Fica o lado do ZITADEL, e as nossas linhas `Agora:` voltam a entrar por cima.
+2. Confirma os seletores do `themes.scss`. O CSS agarra-se às classes e à estrutura dos componentes do ZITADEL, por isso uma mudança lá parte o visual sem dar conflito. Na `v4.22.1`, a página `/passkey/set` deixou de ter `<form>` e a linha de botões perdeu o estilo. Para ver o que mudou: `git diff <tag-atual> <nova-tag> -- apps/login/src/components`.
+3. O código de `src/agora/` que corre no servidor importa `server-only`. `"use server"` só é permitido em `src/lib/actions/`, onde cada export é um endpoint público. O lint e o build falham se isto não for respeitado.
+4. Corre os testes (`pnpm --filter @zitadel/login exec vitest --run`), o lint e o build do `Dockerfile.agora`.
+5. Lê os avisos de segurança novos em https://github.com/zitadel/zitadel/security/advisories e atualiza a secção seguinte.
+6. Faz `git push --force-with-lease`, porque o rebase reescreve o ramo.
 
-Os conflitos só podem aparecer nas três alterações fora de `src/agora/`.
+## Avisos de segurança
+
+Estado na `v4.22.1` (22 de dezembro de 2026).
+
+Corrigidos no login, com o código deste ramo:
+
+| Aviso | O que era | Corrigido em |
+|---|---|---|
+| GHSA-84fg-x5h4-w8xv | Prova de email verificado que se podia forjar | 4.19.5 |
+| GHSA-3gwf-ph53-v73c | Pedido OIDC ou SAML concluído com uma sessão sem fatores (a API tem a outra metade da correção) | 4.20.3 |
+| GHSA-qqv8-37gw-ww2q | Novo autenticador sem passar o segundo fator | 4.20.5 |
+| GHSA-8cr2-7rvm-hxq5 | Regresso de um fornecedor externo para um host do atacante (depende também da API) | 4.20.8 |
+
+Estes três são do servidor. O login não os resolve: a **API do ZITADEL tem de estar na `v4.22.1` ou acima** antes de ir para o ar.
+
+| Aviso | O que era | Corrigido em |
+|---|---|---|
+| GHSA-5gr8-8wfj-3rhc | Tomar o projeto de outra organização, criando um com o mesmo ID | 4.22.1 |
+| GHSA-68mv-8rxc-2rrr | Tomar o utilizador de outra organização, criando um com o mesmo ID | 4.20.8 |
+| GHSA-qx3g-qf45-rmvq | Chegar a administrador da instância ao criar um projeto | 4.20.8 |
 
 Não faças push para o `main`: os workflows do ZITADEL correm lá. O ramo de trabalho, e o default do repo, é o `agora-login`.
