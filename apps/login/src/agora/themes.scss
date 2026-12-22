@@ -313,8 +313,8 @@
   // ── buttons ──────────────────────────────────────────────────────────
 
   // the row under each form: «Back» as text on the left, the main button
-  // taking the rest of the line
-  .agora-form form .flex-row:has(> button[type="submit"]) {
+  // taking the rest of the line. The passkey pages have the row without a <form>
+  .agora-form .flex-row:has(> button[type="submit"]) {
     gap: 12px;
     margin-top: 24px;
 
@@ -380,7 +380,10 @@
   }
 
   // «Back»: a text button with an arrow
-  .agora-form form .flex-row > button:first-child:not([type="submit"]) {
+  .agora-form form .flex-row > button:first-child:not([type="submit"]),
+  .agora-form
+    .flex-row:has(> button[type="submit"])
+    > button:first-child:not([type="submit"], [data-testid="password-button"]) {
     flex: none;
     height: 48px;
     padding: 0 16px 0 4px;
